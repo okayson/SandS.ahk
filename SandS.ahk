@@ -1,51 +1,53 @@
+;--------------------------------------------------
+; Space and Shift
+;-----
+;
+;--------------------------------------------------
+#Requires AutoHotkey v2.0
+
 ;--------------------------------
-; Declare and Initialize Global Variables.
+; global variables.
 ;--------------------------------
-	gIsSpaceKeyPressed := False
-	gStartTickCountOfSpaceKeyPressed := 0
-	gIsWaitingForInput := False
-	
+global gIsSpaceDown      := false
+global gBeginTickOfSandS := 0
+
 ;--------------------------------
-*Space::
-	
-	If gIsSpaceKeyPressed
-	{
-		Return
-	}
-	gIsSpaceKeyPressed := True
-	gStartTickCountOfSpaceKeyPressed := A_TickCount
-	
-	Send {RShift Down}
-		
-	gIsWaitingForInput := True
-	Input, inputKey, L1 V, {RShift}
-	gIsWaitingForInput := False
-	
-	Return
+*Space:: {
+    if (!isSandSMode()) {
+        beginSandS()
+    }
+}
+
 ;--------------------------------
-*Space Up::
-	
-	If !gIsSpaceKeyPressed
-	{
-		Return
-	}
-	gIsSpaceKeyPressed := False
-	
-	Send {RShift Up}
-	
-	If gIsWaitingForInput
-	{
-		If isSpaceKeyAvairable(A_TickCount - gStartTickCountOfSpaceKeyPressed)
-		{
-			Send {Space}
-		}
-		; Send dummy key to finish the "Input" method.
-		Send {RShift}
-	}
-	
-	Return
+*Space Up:: {
+    if (isSandSMode()) {
+        endSandS()
+    }
+}
+
 ;--------------------------------
-isSpaceKeyAvairable(limitTickCount)
-{
-	Return (limitTickCount < 200)
+isSandSMode() {
+    global gIsSpaceDown
+    return gIsSpaceDown
+}
+
+;--------------------------------
+beginSandS() {
+    global gIsSpaceDown, gBeginTickOfSandS
+
+    gIsSpaceDown      := true
+    gBeginTickOfSandS := A_TickCount
+    Send("{RShift Down}")
+}
+
+;--------------------------------
+endSandS() {
+    global gIsSpaceDown, gBeginTickOfSandS
+
+    gIsSpaceDown := false
+    Send("{RShift Up}")
+
+    if ((A_TickCount - gBeginTickOfSandS) < 200) {
+        Send("{Space}")
+    }
 }
